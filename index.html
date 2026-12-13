@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>安居漫遊｜失智友善居家 30 項設計</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 15 16 4l13 11M6 13v14h20V13"/><path fill="currentColor" stroke="none" d="M16 23c-13-8-3-12 0-7 3-5 13-1 0 7"/></svg></div>
+  <h1>安居漫遊</h1><span class="tag">失智友善居家設計</span>
+  <div class="grow"></div>
+  <button id="tour" data-icon="route">情境導覽</button>
+  <button id="checklist" data-icon="checklist">檢核表</button>
+  <button id="refs" data-icon="book">實證資源</button>
+</header>
+<main>
+  <section id="stage" aria-label="互動居家場景">
+    <div id="canvas-wrap" role="img" aria-label="互動式住宅模型，亦可從清單逐一查看"></div>
+    <div id="pins-layer" aria-label="畫面中的改造位置"></div>
+    <div class="tools">
+      <div class="group" role="group" aria-label="照明情境">
+        <button data-light="day" data-icon="sun" aria-pressed="true">日間</button>
+        <button data-light="sundowning" data-icon="dusk" aria-pressed="false">黃昏</button>
+        <button data-light="night" data-icon="moon" aria-pressed="false">夜間</button>
+      </div>
+      <div class="group">
+        <button id="overview" data-icon="layers" aria-pressed="false">全屋俯瞰</button>
+        <button id="map" data-icon="map" aria-label="開啟平面圖" title="平面圖"></button>
+      </div>
+    </div>
+    <div class="side group">
+      <button id="reset" data-icon="reset" aria-label="回到房間起點" title="回到房間起點"></button>
+      <button id="pins" data-icon="pin" aria-label="顯示標記" title="顯示標記" aria-pressed="true"></button>
+      <button id="sim" data-icon="eye" aria-label="低對比示意" title="低對比示意" aria-pressed="false"></button>
+      <button id="full" data-icon="expand" aria-label="放大場景" title="放大場景" aria-pressed="false"></button>
+    </div>
+    <div class="dock">
+      <div id="hint"></div>
+      <nav id="rooms" aria-label="切換房間"></nav>
+    </div>
+  </section>
+  <aside aria-label="改造指南">
+    <div id="content"></div>
+    <footer>
+      <div class="progress" role="status">已試套改造 <strong id="count"></strong></div>
+      <progress id="bar" aria-label="已套用改造數"></progress>
+      <button class="primary" id="bulk"></button>
+    </footer>
+  </aside>
+</main>
+<dialog aria-labelledby="heading">
+  <div class="row"><h2 id="heading"></h2><button id="close" data-icon="close" aria-label="關閉"></button></div>
+  <div id="info"></div>
+  <div id="plan" hidden><svg id="minimap-svg" viewBox="-7.2 -5.2 14.4 10.4" class="minimap-svg">
+      <!-- Room zones -->
+      <rect class="mm-room" data-room="living" x="-7.0" y="-5.0" width="7.2" height="7.2" />
+      <rect class="mm-room" data-room="kitchen" x="0.2" y="-5.0" width="6.8" height="5.5" />
+      <rect class="mm-room" data-room="entryway" x="-7.0" y="2.2" width="5.0" height="2.8" />
+      <rect class="mm-room" data-room="bedroom" x="-2.0" y="0.5" width="5.1" height="4.5" />
+      <rect class="mm-room" data-room="bathroom" x="3.1" y="0.5" width="3.9" height="4.5" />
+
+      <text x="-3.8" y="-2.2" class="mm-label">客廳</text>
+      <text x="3.6" y="-2.2" class="mm-label">餐廚</text>
+      <text x="-4.5" y="3.8" class="mm-label">玄關</text>
+      <text x="0.6" y="3.0" class="mm-label">臥室</text>
+      <text x="5.0" y="3.0" class="mm-label">浴廁</text>
+
+      <!-- Hotspot dots layer -->
+      <g id="mm-hotspots"></g>
+
+      <!-- Elder Position & Facing Cone -->
+      <g id="mm-player" transform="translate(-3.1, 3.6)">
+        <polygon points="0,0 -0.7,-1.5 0.7,-1.5" fill="rgba(43, 122, 99, 0.28)" />
+        <circle r="0.32" fill="#2b7a63" stroke="#ffffff" stroke-width="0.12" />
+      </g>
+    </svg></div>
+</dialog>
+<script type="module" src="./js/app.js"></script>
+</body></html>

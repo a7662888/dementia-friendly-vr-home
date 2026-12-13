@@ -1,0 +1,25 @@
+const paths = {
+ living:'M5 11V7Q5 4 8 4h8q3 0 3 3v4M3 18v-6a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v6H3Zm2 0v2m14-2v2',
+ kitchen:'M4 3v6q3 4 6 0V3M7 3v18M19 21V3q-5 2-5 11h5',
+ bedroom:'M2 5v15m20 0v-7H2m0 4h20M6 9h3v4M12 13V8h6q4 0 4 5',
+ bathroom:'M2 12h20M4 12q0 7 5 7h6q5 0 5-7M5 12V6a3 3 0 0 1 6 0M9 7h4M8 19l-1 2m9-2 1 2',
+ entryway:'M3 21h18M6 21V4l11-2v19M13 12h.1M17 5h2v16',
+ sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M18 6l1-1',
+ moon:'M21 14A9 9 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z',
+ dusk:'M2 16h20M5 20h14M7 16a5 5 0 0 1 10 0M12 2v5m-2-2 2 2 2-2M3 8l2 2m14 0 2-2',
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ layers:'M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5',
+ map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6 2V5',
+ pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ eye:'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
+ reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+ close:'M5 5l14 14M19 5 5 19', next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',
+ check:'M4 12l5 5L20 6',route:'M7 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Zm0 0h10a2.5 2.5 0 1 1 0 5H7a2.5 2.5 0 1 0 0 5h10m5 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+ magic:'M10 3Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6m-3 11v5m-2.5-2.5h5',
+ checklist:'M9 5h11M9 12h11M9 19h11M4 5l1.5 1.5L7.5 4M4 12l1.5 1.5L7.5 11M4 19l1.5 1.5L7.5 18',
+ copy:'M9 9h10v12H9ZM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+ split:'M3 4h18v16H3zM12 2v20M6 12h3m6 0h3',
+ print:'M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6Z'
+};
+export const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
