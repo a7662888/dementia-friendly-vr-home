@@ -2,6 +2,9 @@ import {ROOMS,HOTSPOTS} from './catalog.js';
 import {icon} from './icons.js';
 
 const $=s=>document.querySelector(s);
+const credit = () => $('#copyright-credit').textContent;
+const sharing = '歡迎非營利分享，禁止營利轉傳與使用。';
+const website = 'https://a7662888.github.io/dementia-friendly-vr-home/';
 const order=['living','kitchen','bedroom','bathroom','entryway'];
 const roomName=id=>ROOMS.find(r=>r.id===id).shortName;
 const dialog=$('dialog');
@@ -80,6 +83,7 @@ export function checklist(modal,home){
     lines.push('【'+name+'】');
     list.forEach(h=>lines.push((priorities.has(h.id)?'★ ':'□ ')+h.title+'　'+h.solutionTitle+'。'+h.practice));
    });
+   lines.push('', credit(), sharing, website);
    const text=lines.join('\n');
    try {
      await navigator.clipboard.writeText(text);
@@ -98,7 +102,7 @@ export function checklist(modal,home){
   print.innerHTML='<h1>安居漫遊｜'+title()+'</h1><p>★ 表示優先討論。請到家中實際確認後再勾選方框。</p>'+
     groups().map(([name,list])=>'<section><h2>'+name+'</h2>'+list.map(h=>
      '<div>□　<b>'+(priorities.has(h.id)?'★ ':'')+h.title+'</b>　'+h.practice+'</div>').join('')+'</section>').join('')+
-    '<p>先與本人討論，再依需要尋求專業評估。台灣長照諮詢專線 1966。</p>';
+    '<p>先與本人討論，再依需要尋求專業評估。台灣長照諮詢專線 1966。</p><p class="paper-rights">'+credit()+'｜'+sharing+'<br><a href="'+website+'">'+website+'</a></p>';
  }
  render();
  window.addEventListener('beforeprint',prepare);

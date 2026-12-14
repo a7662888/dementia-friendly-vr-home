@@ -287,3 +287,32 @@ dialog.comparing{width:min(96vw,max(520px,calc(var(--frame,800px) + 52px)))}
 .locate:not([hidden])+.status{margin-left:0}
 .reference small{white-space:nowrap}
 @media(max-width:380px),(max-height:520px){#content>.item{gap:7px;padding-inline:8px}.locate{font-size:12px;padding:2px 4px}}
+
+/* Keep publication terms available across both the guide and expanded 3D view. */
+footer.site-rights {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0 8px env(safe-area-inset-bottom);
+  font-size: 12px;
+  color: var(--muted);
+}
+.site-rights button {
+  min-height: 30px;
+  padding: 2px 8px;
+  font-size: inherit;
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .site-rights button { min-height: 36px; }
+}
+@media print {
+  #paper .paper-rights { font-size: 9pt; break-inside: avoid; }
+}

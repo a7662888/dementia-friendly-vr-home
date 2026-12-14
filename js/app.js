@@ -236,6 +236,7 @@ function modal(title,html,map=false){
  dialog.scrollTop=0;
 }
 $('#close').onclick=()=>dialog.close();
+$('#copyright').onclick=()=>modal('版權與分享條款',$('#copyright-terms').innerHTML);
 $('#map').onclick=()=>modal('平面圖','<p>選擇房間即可前往。綠色圓點表示已試套。</p>',true);
 all('.mm-room').forEach(r=>{
  r.setAttribute('role','button');r.setAttribute('tabindex','0');
