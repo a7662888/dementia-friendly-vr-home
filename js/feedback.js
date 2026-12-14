@@ -290,7 +290,7 @@ export function openFeedback(modal, ctx = {}) {
 
   boardPanel.append(notice, form, listHead, listWrap);
 
-  // ===== Panel 2: Email Author =====
+  // ===== Panel 2: Direct In-Page Email to Author (No Outlook!) =====
   const mailPanel = el('section', { className: 'fb-panel', hidden: 'true' });
 
   const authorCard = el('div', { className: 'fb-mail-card' },
@@ -313,45 +313,131 @@ export function openFeedback(modal, ctx = {}) {
   const mailSubjSelect = el('select', { id: 'fb-mail-subj' },
     ...MAIL_SUBJECTS.map(s => el('option', { value: s, text: s }))
   );
+  const mailSender = el('input', {
+    type: 'text',
+    id: 'fb-mail-sender',
+    maxlength: '20',
+    placeholder: '選填（預設：熱心訪客）'
+  });
+  const mailReply = el('input', {
+    type: 'email',
+    id: 'fb-mail-reply',
+    maxlength: '80',
+    placeholder: '選填（希望回覆時再填）'
+  });
+  const mailCount = el('span', { className: 'fb-count', text: '0 / 1000' });
   const mailBody = el('textarea', {
     id: 'fb-mail-body',
     rows: '4',
-    placeholder: '可先在這裡寫下您的心得、功能建議或遇到的 Bug（點下方「開啟郵件軟體寄信」會自動帶入）…'
+    maxlength: '1000',
+    required: 'true',
+    placeholder: '直接在此輸入心得、建議或遇到的網頁 Bug，按下送出即可寄達陳醫師信箱（不需開啟 Outlook 或其他郵件軟體）…'
+  });
+  mailBody.addEventListener('input', () => {
+    mailCount.textContent = `${mailBody.value.length} / 1000`;
   });
 
-  const openMailLink = el('a', {
-    className: 'primary fb-mail-go',
-    href: buildMailtoUrl(MAIL_SUBJECTS[0], currentRoomName, ''),
-    text: '開啟郵件軟體寄信給作者'
+  const mailHp = el('input', {
+    type: 'text',
+    name: 'website',
+    tabindex: '-1',
+    autocomplete: 'off',
+    'aria-hidden': 'true',
+    className: 'fb-hp'
   });
-  const copyBodyBtn = el('button', {
-    type: 'button',
-    className: 'fb-copy-btn',
-    text: '複製信件內容',
-    onClick: () => {
-      const txt = `收件人：${AUTHOR_EMAIL}\n主旨：[安居漫遊] ${mailSubjSelect.value}（${currentRoomName}）\n\n${mailBody.value.trim() || '陳醫師您好，我想分享關於《安居漫遊》網站的建議／心得：'}`;
-      copyText(txt, copyBodyBtn, '複製信件內容');
+  const mailConsent = el('input', { type: 'checkbox', id: 'fb-mail-consent' });
+  const mailConsentLabel = el('label', { className: 'fb-consent', for: 'fb-mail-consent' },
+    mailConsent,
+    el('span', { text: '我確認信件不含病人病歷或敏感醫療個資，且了解此信箱不提供個別醫療診斷。' })
+  );
+  const mailStatus = el('div', { className: 'fb-status', role: 'status', 'aria-live': 'polite' });
+  const mailSendBtn = el('button', { type: 'submit', className: 'primary fb-submit', text: '直接寄信給作者（免開郵件軟體）' });
+
+  const mailForm = el('form', { className: 'fb-form' },
+    el('div', { className: 'fb-field' }, el('label', { for: 'fb-mail-subj', text: '信件主題' }), mailSubjSelect),
+    el('div', { className: 'fb-row2' },
+      el('div', { className: 'fb-field' }, el('label', { for: 'fb-mail-sender', text: '您的稱呼（選填）' }), mailSender),
+      el('div', { className: 'fb-field' }, el('label', { for: 'fb-mail-reply', text: '回覆信箱（選填）' }), mailReply)
+    ),
+    el('div', { className: 'fb-field' },
+      el('div', { className: 'fb-label-row' }, el('label', { for: 'fb-mail-body', text: '信件內容（必填）' }), mailCount),
+      mailBody
+    ),
+    mailHp,
+    mailConsentLabel,
+    mailSendBtn,
+    mailStatus
+  );
+
+  mailForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    mailStatus.className = 'fb-status';
+    mailStatus.textContent = '';
+
+    const msg = mailBody.value.trim();
+    if (msg.length < 5) {
+      mailStatus.className = 'fb-status err';
+      mailStatus.textContent = '請至少輸入 5 個字的信件內容。';
+      mailBody.focus();
+      return;
+    }
+    if (!mailConsent.checked) {
+      mailStatus.className = 'fb-status err';
+      mailStatus.textContent = '請先勾選隱私確認方塊，再寄出信件。';
+      mailConsent.focus();
+      return;
+    }
+    if (!FEEDBACK_ENDPOINT) {
+      mailStatus.className = 'fb-status err';
+      mailStatus.textContent = '目前為離線模式，請點擊上方「複製信箱」使用您慣用的信箱寄送。';
+      return;
+    }
+
+    mailSendBtn.disabled = true;
+    mailSendBtn.textContent = '寄送中…';
+    try {
+      const payload = {
+        type: 'private_mail',
+        subjectType: mailSubjSelect.value,
+        room: currentRoomName,
+        senderName: mailSender.value.trim(),
+        replyEmail: mailReply.value.trim(),
+        message: msg,
+        viewport: mailSubjSelect.value === '網頁 Bug 回報' ? `${window.innerWidth}x${window.innerHeight}` : '',
+        consent: true,
+        website: mailHp.value
+      };
+      const res = await fetch(FEEDBACK_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        mailStatus.className = 'fb-status err';
+        mailStatus.textContent = data.error || '寄送失敗，請稍後再試或複製上方信箱寄送。';
+      } else {
+        mailStatus.className = 'fb-status ok';
+        mailStatus.textContent = data.message || '✓ 信件已成功寄出給陳培豪醫師！';
+        mailBody.value = '';
+        mailCount.textContent = '0 / 1000';
+        mailConsent.checked = false;
+      }
+    } catch (_) {
+      mailStatus.className = 'fb-status err';
+      mailStatus.textContent = '暫時無法連線寄送（可能為離線狀態），您可點擊上方「複製信箱」改由慣用信箱寄送。';
+    } finally {
+      mailSendBtn.disabled = false;
+      mailSendBtn.textContent = '直接寄信給作者（免開郵件軟體）';
     }
   });
 
-  const syncMailto = () => {
-    openMailLink.href = buildMailtoUrl(mailSubjSelect.value, currentRoomName, mailBody.value);
-  };
-  mailSubjSelect.addEventListener('change', syncMailto);
-  mailBody.addEventListener('input', syncMailto);
-
   const mailNote = el('p', {
     className: 'fb-mail-note',
-    text: '※ 提醒：本信箱僅供網站改進、衛教與演講交流，無法透過電子郵件提供個別病人之診斷或處方建議；若有緊急醫療需求請直接就醫。'
+    text: '※ 此為私人來信，不會公開於留言板；若填寫回覆信箱，陳醫師可直接於 Gmail 回覆您。若有緊急醫療需求請直接就醫。'
   });
 
-  mailPanel.append(
-    authorCard,
-    el('div', { className: 'fb-field' }, el('label', { for: 'fb-mail-subj', text: '信件主題' }), mailSubjSelect),
-    el('div', { className: 'fb-field' }, el('label', { for: 'fb-mail-body', text: '信件內容（選填）' }), mailBody),
-    el('div', { className: 'fb-mail-actions' }, openMailLink, copyBodyBtn),
-    mailNote
-  );
+  mailPanel.append(authorCard, mailForm, mailNote);
 
   // Tab switching
   const switchTab = (mode) => {
