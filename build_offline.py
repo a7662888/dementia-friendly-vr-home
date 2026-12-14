@@ -13,7 +13,7 @@ modules = {
     "three-core": "vendor/three/build/three.core.js",
     "orbit": "vendor/three/addons/controls/OrbitControls.js",
     "geometry": "vendor/three/addons/utils/BufferGeometryUtils.js",
-    **{name: f"js/{name}.js" for name in ["icons","catalog","everyday","guide","interior","data","textures","app","scene"]}
+    **{name: f"js/{name}.js" for name in ["icons","catalog","everyday","guide","feedback","interior","data","textures","app","scene"]}
 }
 by_file = {(ROOT / path).resolve(): name for name,path in modules.items()}
 imports = {}
