@@ -1,6 +1,6 @@
 import {ROOMS,HOTSPOTS} from './catalog.js';
 import {compareView,checklist} from './guide.js';
-import {openFeedback} from './feedback.js';
+import {openFeedback} from './feedback.js?v=20261215';
 import {DementiaHomeScene} from './scene.js';
 import {icon} from './icons.js';
 

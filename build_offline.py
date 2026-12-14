@@ -19,15 +19,16 @@ by_file = {(ROOT / path).resolve(): name for name,path in modules.items()}
 imports = {}
 for name, path in modules.items():
     def resolve(match):
-        filename = ((ROOT / path).parent / match[1]).resolve()
+        rel = match[1].split('?')[0]
+        filename = ((ROOT / path).parent / rel).resolve()
         return f"from '{by_file[filename]}'"
     code = re.sub(r"""from ['"](\.{1,2}/[^'"]+)['"]""", resolve, read(path))
     imports[name] = "data:text/javascript;base64," + base64.b64encode(code.encode()).decode()
 
-html = read("index.html").replace('<link rel="stylesheet" href="./css/styles.css" />',
-    '<style>' + read('css/styles.css') + '</style>')
+html = re.sub(r'<link rel="stylesheet" href="\./css/styles\.css(?:\?[^"]*)?" />',
+    '<style>' + read('css/styles.css') + '</style>', read("index.html"))
 html = re.sub(r'<script type="importmap">.*?</script>',
     '<script type="importmap">' + json.dumps({"imports": imports}) + '</script>', html, flags=re.S)
-html = html.replace('<script type="module" src="./js/app.js"></script>', """<script type="module">import 'app';</script>""")
+html = re.sub(r'<script type="module" src="\./js/app\.js(?:\?[^"]*)?"></script>', """<script type="module">import 'app';</script>""", html)
 (ROOT / '安居漫遊_離線版.html').write_text(html, encoding="utf-8")
 
